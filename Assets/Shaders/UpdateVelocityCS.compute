@@ -1,0 +1,19 @@
+// Each #kernel tells which function to compile; you can have many kernels
+#pragma kernel CSMain
+
+RWStructuredBuffer<float3> VelocityBuffer;
+RWStructuredBuffer<float3> PositionBuffer;
+RWStructuredBuffer<float3> InitialPositionBuffer;
+float Time;
+float BounceSpeed;
+float Stiffness;
+
+[numthreads(64,1,1)]
+void CSMain (uint3 id : SV_DispatchThreadID)
+{
+	int actualIndex = id.x;
+	float3 currentDisplacement = PositionBuffer[actualIndex] - InitialPositionBuffer[actualIndex];
+    VelocityBuffer[actualIndex] -= BounceSpeed * Time * currentDisplacement;
+    VelocityBuffer[actualIndex] *= 1 - Stiffness * Time;
+    PositionBuffer[actualIndex] += VelocityBuffer[actualIndex] * Time;
+}

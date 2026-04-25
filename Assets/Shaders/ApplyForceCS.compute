@@ -1,0 +1,20 @@
+// Each #kernel tells which function to compile; you can have many kernels
+#pragma kernel CSMain
+
+RWStructuredBuffer<float3> VelocityBuffer;
+RWStructuredBuffer<float3> PositionBuffer;
+
+// Point should be in local space, transform it in CPU using object's transform.InverseTransformPoint
+float3 Point; 
+float Pressure;
+float Time;
+
+[numthreads(64,1,1)]
+void CSMain (uint3 id : SV_DispatchThreadID)
+{
+	int actualIndex = id.x;
+	float3 distanceVerticePoint = PositionBuffer[actualIndex] - Point;
+    float adaptedPressure = Pressure / 1 + length(distanceVerticePoint);
+    float velocity = adaptedPressure * Time;
+    VelocityBuffer[actualIndex] += normalize(distanceVerticePoint) * velocity;
+}
