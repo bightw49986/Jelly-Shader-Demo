@@ -72,6 +72,7 @@ public class GPUJellyfier : MonoBehaviour
             velocities = new ComputeBuffer(mesh.vertexCount, BUFFER_STRIDE);
             velocities.SetData(velocityArray);
             jellyMaterial = meshRenderer.material;
+            jellyMaterial.EnableKeyword("_USE_COMPUTE_BUFFER");
             jellyMaterial.SetBuffer(SHADER_PROPERTY_CURRENT_POSITION, currentPositions);
             kernalIndex = applyForceShader.FindKernel(KERNAL_NAME);
         }
@@ -96,6 +97,7 @@ public class GPUJellyfier : MonoBehaviour
             initialPositions.Dispose();
             velocities.Dispose();
             currentPositions.Dispose();
+            jellyMaterial.DisableKeyword("_USE_COMPUTE_BUFFER");
         }
 
         void FinalizeInput()
